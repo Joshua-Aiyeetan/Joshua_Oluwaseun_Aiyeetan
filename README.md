@@ -21,4 +21,4 @@ A worked example of my fixed price audit, built on public data so you can rerun 
 SQL, Python (pandas), Power BI and DAX, Metabase, Amplitude, Customer.io, Excel
 
 ## Contact
-TODO: LinkedIn link, email for project enquiries, and booking link if you use one.
+[LinkedIn](https://www.linkedin.com/in/joshua-aiyeetan)
