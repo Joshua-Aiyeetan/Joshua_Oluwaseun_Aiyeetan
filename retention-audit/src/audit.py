@@ -87,14 +87,33 @@ def cumulative_revenue_per_customer(df: pd.DataFrame) -> pd.DataFrame:
     return rev.div(cohort_sizes(df), axis=0)
 
 
-def roll_rates(pay_status: pd.DataFrame, from_col: str, to_col: str) -> pd.DataFrame:
-    """Transition matrix of repayment status between two months (credit card dataset).
+STATUS_BUCKETS = ["current", "1m_late", "2m_late", "3m_plus_late"]
 
-    Status is bucketed to: current (<=0), 1 month late, 2 months late, 3+ months late.
+
+def bucket_status(s: pd.Series) -> pd.Series:
+    """Repayment status code to bucket. Codes -2, -1 and 0 all count as current."""
+    return pd.cut(s, bins=[-10, 0, 1, 2, 100], labels=STATUS_BUCKETS)
+
+
+def roll_counts(pay_status: pd.DataFrame, from_col: str, to_col: str) -> pd.DataFrame:
+    """Customer counts moving between status buckets from one month to the next."""
+    t = pd.crosstab(bucket_status(pay_status[from_col]), bucket_status(pay_status[to_col]))
+    return t.reindex(index=STATUS_BUCKETS, columns=STATUS_BUCKETS, fill_value=0)
+
+
+def roll_rates(pay_status: pd.DataFrame, from_col: str, to_col: str) -> pd.DataFrame:
+    """Transition matrix of repayment status between two months.
+
     Rows are the earlier month, columns the later month, values are row shares.
     """
-    def bucket(s: pd.Series) -> pd.Series:
-        return pd.cut(s, bins=[-10, 0, 1, 2, 100],
-                      labels=["current", "1m_late", "2m_late", "3m_plus_late"])
-    t = pd.crosstab(bucket(pay_status[from_col]), bucket(pay_status[to_col]), normalize="index")
-    return t
+    c = roll_counts(pay_status, from_col, to_col)
+    return c.div(c.sum(axis=1).replace(0, float("nan")), axis=0)
+
+
+def pooled_roll_rates(pay_status: pd.DataFrame, months: list[str]) -> pd.DataFrame:
+    """Roll rates pooled over consecutive month pairs, weighted by customer counts.
+
+    months must be in time order, oldest first.
+    """
+    total = sum(roll_counts(pay_status, a, b) for a, b in zip(months[:-1], months[1:]))
+    return total.div(total.sum(axis=1).replace(0, float("nan")), axis=0)
