@@ -1,16 +1,24 @@
-# Joshua Oluwaseun Aiyeetan - Data Analysis Portfolio
+# Joshua Aiyeetan
 
-I am an accomplished Data Analyst with over two(2) years of extensive experience transforming complex data into actionable insights, driving business growth and efficiency. I excel in team management, stakeholder engagement, and the generation of strategic reports that significantly contribute to the business growth and success.
+**Retention and repayment analytics for pay as you go solar, asset finance and consumer lending.**
 
-# Skill and Technology
-- Ms Excel
-- Ms Power BI
-- SQL
-- Python
-- Problem-Solving Skills
-- Critical thinking
-- Analytical thinking
+I help lenders and PAYG companies find out which customers keep paying, where the rest drop off, and what fixing it is worth. 6+ years across pay as you go solar and fintech, working daily with repayment, cohort and collections data.
 
-# Resume
+## Featured project
 
-[Joshua Oluwaseun Aiyeetan - Resume.pdf](https://github.com/Joshua-Aiyeetan/Joshua_Oluwaseun_Aiyeetan/files/15500145/Joshua.Oluwaseun.Aiyeetan.-.Resume.pdf)
+### [Sample retention and repayment audit](retention-audit/)
+A worked example of my fixed price audit, built on public data so you can rerun every number.
+- Cohort retention and revenue retention over two years of real transactions
+- Roll rates and cure rates after a first missed payment
+- The 2 page memo a client receives, plus the SQL to rerun it in your own warehouse
+
+## What I offer
+- **Retention and Cohort Audit:** fixed scope, fixed price, delivered as a 2 page memo with the analysis behind it
+- **Dashboard build:** repayment and retention dashboards in Power BI or Metabase
+- **Monthly analytics support:** a capped number of hours each month
+
+## Tools
+SQL, Python (pandas), Power BI and DAX, Metabase, Amplitude, Customer.io, Excel
+
+## Contact
+[LinkedIn](https://www.linkedin.com/in/joshua-aiyeetan)
