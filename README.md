@@ -2,7 +2,7 @@
 
 **Retention and repayment analytics for pay as you go solar, asset finance and consumer lending.**
 
-I help lenders and PAYG companies find out which customers keep paying, where the rest drop off, and what fixing it is worth. 6+ years across pay as you go solar and fintech, working daily with repayment, cohort and collections data.
+I help lenders and PAYG companies find out which customers keep paying, where the rest drop off, and what fixing it is worth. 8+ years across pay as you go solar and fintech, working daily with repayment, cohort and collections data.
 
 ## Featured project
 
