@@ -6,12 +6,12 @@ I help consumer fintechs, lenders and PAYG companies find out which customers ke
 
 ## Featured project
 
-### [Sample repayment audit](repayment-audit/)
+### [Sample retention and repayment audit](retention-repayment-audit/)
 A worked example of my audit, built on public data so you can rerun every number.
+- Cohort retention and revenue per customer over two years of real transactions, about 780,000 order lines
 - Default risk by number of months late, from 30,000 real card accounts
-- Roll rates and cure rates after a first missed payment
-- A data quality check that catches a status code change before it distorts the trend
-- The 2 page memo a client receives, with the notebook behind every number
+- Roll rates and cure rates after a first missed payment, plus a data quality check that catches a status code change
+- The 2 page memo a client receives, with the notebooks and SQL behind every number
 
 ## What I offer
 - **Retention and Cohort Audit:** delivered as a 2 page memo with the analysis behind it

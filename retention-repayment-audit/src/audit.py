@@ -33,6 +33,28 @@ def load_online_retail(path: str) -> pd.DataFrame:
     return df.rename(columns=RENAME)
 
 
+def load_online_retail_csvs(paths: list[str]) -> pd.DataFrame:
+    """Read the yearly CSV exports of Online Retail II into one frame.
+
+    The two yearly sheets overlap for the first days of December 2010, so rows
+    from a later file are kept only after the last timestamp of the earlier one.
+    Invoice and StockCode are read as text, with any trailing ".0" from Excel removed.
+    """
+    frames = []
+    for path in paths:
+        df = pd.read_csv(path, dtype={"Invoice": str, "StockCode": str})
+        for col in ["Invoice", "StockCode"]:
+            df[col] = df[col].str.replace(r"\.0$", "", regex=True)
+        df["InvoiceDate"] = pd.to_datetime(df["InvoiceDate"])
+        frames.append(df)
+    frames.sort(key=lambda d: d["InvoiceDate"].min())
+    out = [frames[0]]
+    for df in frames[1:]:
+        cutoff = out[-1]["InvoiceDate"].max()
+        out.append(df[df["InvoiceDate"] > cutoff])
+    return pd.concat(out, ignore_index=True).rename(columns=RENAME)
+
+
 def clean_transactions(df: pd.DataFrame) -> pd.DataFrame:
     """Keep completed purchases by known customers.
 
@@ -62,11 +84,21 @@ def add_cohort(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def _mask_unobserved(table: pd.DataFrame, last_month: pd.Period) -> pd.DataFrame:
+    """Blank out cohort ages that fall after the last month in the data."""
+    out = table.astype(float).copy()
+    for cohort in out.index:
+        max_age = (last_month - cohort).n
+        out.loc[cohort, [a for a in out.columns if a > max_age]] = float("nan")
+    return out
+
+
 def retention_matrix(df: pd.DataFrame, value: str = "customers") -> pd.DataFrame:
     """Cohort by age table.
 
     value="customers": share of the cohort that bought again in that month.
     value="revenue": revenue in that month as a share of the cohort's month 0 revenue.
+    Ages after the last month in the data are left blank, not zero.
     """
     if value == "customers":
         counts = df.groupby(["cohort", "age"])["customer_id"].nunique().unstack(fill_value=0)
@@ -74,7 +106,17 @@ def retention_matrix(df: pd.DataFrame, value: str = "customers") -> pd.DataFrame
         counts = df.groupby(["cohort", "age"])["revenue"].sum().unstack(fill_value=0)
     else:
         raise ValueError("value must be 'customers' or 'revenue'")
-    return counts.div(counts[0], axis=0)
+    return _mask_unobserved(counts.div(counts[0], axis=0), df["order_month"].max())
+
+
+def weighted_average(table: pd.DataFrame, sizes: pd.Series, ages: list[int]) -> pd.Series:
+    """Average of each age column across cohorts, weighted by cohort size, observed cells only."""
+    out = {}
+    for a in ages:
+        col = table[a].dropna()
+        w = sizes.loc[col.index]
+        out[a] = (col * w).sum() / w.sum()
+    return pd.Series(out)
 
 
 def cohort_sizes(df: pd.DataFrame) -> pd.Series:
@@ -84,7 +126,7 @@ def cohort_sizes(df: pd.DataFrame) -> pd.Series:
 def cumulative_revenue_per_customer(df: pd.DataFrame) -> pd.DataFrame:
     """Cumulative revenue per acquired customer by cohort age, the input to a simple LTV view."""
     rev = df.groupby(["cohort", "age"])["revenue"].sum().unstack(fill_value=0).cumsum(axis=1)
-    return rev.div(cohort_sizes(df), axis=0)
+    return _mask_unobserved(rev.div(cohort_sizes(df), axis=0), df["order_month"].max())
 
 
 STATUS_BUCKETS = ["current", "1m_late", "2m_late", "3m_plus_late"]
