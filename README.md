@@ -8,7 +8,7 @@ I help consumer fintechs, lenders and PAYG companies find out which customers ke
 
 ### [Sample repayment audit](repayment-audit/)
 A worked example of my audit, built on public data so you can rerun every number.
-- Default risk by months late, from 30,000 real card accounts
+- Default risk by number of months late, from 30,000 real card accounts
 - Roll rates and cure rates after a first missed payment
 - A data quality check that catches a status code change before it distorts the trend
 - The 2 page memo a client receives, with the notebook behind every number
