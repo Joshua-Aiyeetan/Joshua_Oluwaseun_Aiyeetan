@@ -75,6 +75,38 @@ def clean_transactions(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def cancellation_lines(df: pd.DataFrame) -> pd.DataFrame:
+    """Cancellation lines (invoice starting with "C") by known customers, as negative revenue.
+
+    These are kept apart from purchases. They never count as activity, but they
+    are subtracted from revenue in the month they happen, so revenue is net.
+    """
+    out = df[df["customer_id"].notna() & df["invoice"].astype(str).str.startswith("C")].copy()
+    out = out[out["price"] > 0].drop_duplicates()
+    out["customer_id"] = out["customer_id"].astype(int)
+    out["invoice_date"] = pd.to_datetime(out["invoice_date"])
+    out["revenue"] = out["quantity"] * out["price"]
+    out["order_month"] = out["invoice_date"].dt.to_period("M")
+    return out
+
+
+def net_revenue_lines(purchases: pd.DataFrame, cancellations: pd.DataFrame) -> pd.DataFrame:
+    """Purchases plus cancellations, with each cancellation placed in its customer's cohort.
+
+    purchases must already have cohort and age. Cancellations by customers with no
+    purchase, before the customer's first purchase month, or after the last purchase
+    month in the data are left out, because they reverse orders outside the window.
+    """
+    cohort = purchases.groupby("customer_id")["cohort"].first()
+    last = purchases["order_month"].max()
+    c = cancellations[cancellations["customer_id"].isin(cohort.index)].copy()
+    c["cohort"] = c["customer_id"].map(cohort)
+    c["age"] = (c["order_month"] - c["cohort"]).apply(lambda d: d.n)
+    c = c[(c["age"] >= 0) & (c["order_month"] <= last)]
+    cols = ["customer_id", "order_month", "cohort", "age", "revenue"]
+    return pd.concat([purchases[cols], c[cols]], ignore_index=True)
+
+
 def add_cohort(df: pd.DataFrame) -> pd.DataFrame:
     """Cohort = month of a customer's first purchase. Age = months since then."""
     out = df.copy()
