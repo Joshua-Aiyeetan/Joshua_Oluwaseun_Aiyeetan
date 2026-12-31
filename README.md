@@ -13,7 +13,7 @@ A worked example of my fixed price audit, built on public data so you can rerun 
 - The 2 page memo a client receives, plus the SQL to rerun it in your own warehouse
 
 ## What I offer
-- **Retention and Cohort Audit:** fixed scope, fixed price, delivered as a 2 page memo with the analysis behind it
+- **Retention and Cohort Audit:** delivered as a 2 page memo with the analysis behind it
 - **Dashboard build:** repayment and retention dashboards in Power BI or Metabase
 - **Monthly analytics support:** a capped number of hours each month
 
