@@ -2,6 +2,8 @@
 
 A worked example of my audit, built on public data so anyone can rerun every number.
 
+The retention half uses orders from a UK online retailer. The same cohort method applies to repeat repayments and top ups at pay as you go solar and consumer lending companies.
+
 ## What it answers
 1. How many new customers buy again, when do the rest drop off, and which first purchase predicts a customer who stays?
 2. What is a retained customer worth over twelve months?

@@ -11,6 +11,8 @@
 
 ## 2. Retention
 
+These orders come from a UK online retailer. The same cohort method applies to repeat repayments and top ups at pay as you go solar and consumer lending companies.
+
 ![Cohort retention heatmap](../figures/retention_heatmap.png)
 
 1. **Most customers are lost right after the first purchase.** 58% of new customers did not buy again within three months. After that the curve is almost flat: about 21% of a cohort buys in month 1, 21% in month 3 and 18% in month 12. *Action: put the retention effort into the first 30 days.*
